@@ -172,10 +172,82 @@
                 font-size: 3rem;
             }
         }
+
+        /* =========================================
+           OVERLAY PERINGATAN
+        ========================================= */
+        #warningOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            animation: kedip 0.6s infinite alternate;
+        }
+
+        @keyframes kedip {
+            from { background: rgba(0, 0, 0, 0.9); }
+            to   { background: rgba(120, 0, 0, 0.95); }
+        }
+
+        #warningOverlay .box {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            border: 3px solid #ef4444;
+        }
+
+        #warningOverlay h2 {
+            color: #f87171;
+        }
+
+        #warningOverlay .countdown {
+            font-size: 80px;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 
 <body>
+
+<!-- =====================================================
+     OVERLAY PERINGATAN
+====================================================== -->
+<div id="warningOverlay" class="hidden">
+    <div class="box">
+        <h2>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            PERINGATAN!
+        </h2>
+        <p class="fs-5 mt-3">
+            Anda terdeteksi keluar dari halaman quiz.
+        </p>
+        <p>
+            Halaman akan dikembalikan ke awal dalam
+        </p>
+        <div class="countdown" id="countdownDetik">
+            10
+        </div>
+        <p class="text-muted small">
+            Jangan tinggalkan halaman ini sebelum quiz selesai.
+        </p>
+    </div>
+</div>
+
 
 <div class="container py-4">
 
@@ -260,12 +332,12 @@
                                 </label>
 
                                 <input
-    type="text"
-    id="kelas"
-    class="form-control"
-    placeholder="Contoh: VI-B"
-    required
->
+                                    type="text"
+                                    id="kelas"
+                                    class="form-control"
+                                    placeholder="Contoh: VI-B"
+                                    required
+                                >
 
                             </div>
 
@@ -503,6 +575,14 @@
                     </div>
 
                     <div class="d-grid gap-2 mt-4">
+
+                        <button
+                            id="btnShareWA"
+                            class="btn btn-success btn-lg"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Share ke WhatsApp
+                        </button>
 
                         <button
                             id="btnUlangi"
@@ -902,55 +982,77 @@ const DATA_QUIZ = {
 };
 
 /* ==========================================================
-   VARIABEL
+   VARIABEL GLOBAL
 ========================================================== */
 
 let daftarSoal = [];
-
 let jawabanSiswa = [];
-
 let nomorSoalSekarang = 0;
-
 let dataSiswa = {};
+let quizSelesai = false;
+let warningAktif = false;
+let countdownInterval = null;
+let audioLoopInterval = null;
 
 
 /* ==========================================================
-   FUNGSI ACAK
+   FUNGSI SUARA PERINGATAN
 ========================================================== */
 
-function acakArray(array) {
+function buatTit(freq = 1200, durasi = 0.18) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durasi);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + durasi);
+        setTimeout(() => ctx.close(), (durasi + 0.2) * 1000);
+    } catch (e) {}
+}
 
-    let hasil = [...array];
+function bunyiPeringatan() {
+    buatTit(1200, 0.18);
+    setTimeout(() => buatTit(1200, 0.18), 220);
+    setTimeout(() => buatTit(1200, 0.18), 440);
+}
 
-    for (
-        let i = hasil.length - 1;
-        i > 0;
-        i--
-    ) {
+function mulaiLoopPeringatan() {
+    if (audioLoopInterval) clearInterval(audioLoopInterval);
+    bunyiPeringatan();
+    audioLoopInterval = setInterval(bunyiPeringatan, 1000);
+}
 
-        let j = Math.floor(
-            Math.random() * (i + 1)
-        );
-
-        [
-            hasil[i],
-            hasil[j]
-        ] = [
-            hasil[j],
-            hasil[i]
-        ];
+function hentikanLoopPeringatan() {
+    if (audioLoopInterval) {
+        clearInterval(audioLoopInterval);
+        audioLoopInterval = null;
     }
-
-    return hasil;
 }
 
 
 /* ==========================================================
-   ESCAPE HTML
+   FUNGSI ACAK & ESCAPE
 ========================================================== */
 
-function escapeHTML(text) {
+function acakArray(array) {
+    const hasil = [...array];
+    for (let i = hasil.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
+    }
+    return hasil;
+}
 
+function escapeHTML(text) {
+    if (text === null || text === undefined) return "";
     return String(text)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -961,7 +1063,93 @@ function escapeHTML(text) {
 
 
 /* ==========================================================
-   MULAI QUIZ
+   DETEKSI KELUAR HALAMAN
+========================================================== */
+
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden && !quizSelesai && !warningAktif) {
+        tampilkanPeringatan();
+    }
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (!quizSelesai) {
+        bunyiPeringatan();
+        e.preventDefault();
+        e.returnValue = 'Apakah Anda yakin ingin keluar? Quiz akan direset.';
+        return e.returnValue;
+    }
+});
+
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (link && link.target === '_blank' && !quizSelesai && !warningAktif) {
+        e.preventDefault();
+        tampilkanPeringatan();
+    }
+});
+
+
+/* ==========================================================
+   TAMPILKAN PERINGATAN (10 DETIK)
+========================================================== */
+
+function tampilkanPeringatan() {
+    if (warningAktif || quizSelesai) return;
+    warningAktif = true;
+
+    const overlay = document.getElementById('warningOverlay');
+    overlay.classList.remove('hidden');
+
+    let detik = 10;
+    document.getElementById('countdownDetik').textContent = detik;
+
+    mulaiLoopPeringatan();
+
+    countdownInterval = setInterval(() => {
+        detik--;
+        document.getElementById('countdownDetik').textContent = detik;
+
+        if (detik <= 0) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            hentikanLoopPeringatan();
+            resetKeAwal();
+        }
+    }, 1000);
+}
+
+
+/* ==========================================================
+   RESET KE AWAL
+========================================================== */
+
+function resetKeAwal() {
+    hentikanLoopPeringatan();
+    warningAktif = false;
+    document.getElementById('warningOverlay').classList.add('hidden');
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+
+    nomorSoalSekarang = 0;
+    jawabanSiswa = [];
+    daftarSoal = [];
+    dataSiswa = {};
+    quizSelesai = false;
+
+    document.getElementById('halamanQuiz').style.display = 'none';
+    document.getElementById('halamanHasil').style.display = 'none';
+    document.getElementById('halamanIdentitas').style.display = 'block';
+
+    document.getElementById('formIdentitas').reset();
+    window.scrollTo(0, 0);
+}
+
+
+/* ==========================================================
+   FORM IDENTITAS
 ========================================================== */
 
 document
@@ -1050,6 +1238,9 @@ document
     document
         .getElementById("namaTampil")
         .textContent = dataSiswa.nama;
+
+
+    quizSelesai = false;
 
 
     tampilkanSoal();
@@ -1704,12 +1895,53 @@ function hitungNilai() {
     }
 
 
+    quizSelesai = true;
+
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
 
 }
+
+
+/* ==========================================================
+   SHARE KE WHATSAPP
+========================================================== */
+
+document
+.getElementById("btnShareWA")
+.addEventListener("click", function() {
+
+    const nama = dataSiswa.nama || "-";
+    const sekolah = dataSiswa.sekolah || "-";
+    const kelas = dataSiswa.kelas || "-";
+    const nilai =
+        document.getElementById("nilaiAkhir").textContent;
+    const statusText =
+        document.getElementById("statusHasil").textContent.trim();
+
+    const pesan =
+        "Selamat sore,\n" +
+        "Saya sudah menyelesaikan tugas mengikuti latihan/trayout TKA berikut ini screenshootnya\n\n" +
+        "━━━━━━━━━━━━━━━━━━\n" +
+        "📋 *HASIL TKA " + DATA_QUIZ.mapel.toUpperCase() + " " + DATA_QUIZ.jenjang + "*\n" +
+        "━━━━━━━━━━━━━━━━━━\n" +
+        "👤 Nama    : " + nama + "\n" +
+        "🏫 Sekolah : " + sekolah + "\n" +
+        "🎓 Kelas   : " + kelas + "\n" +
+        "📊 Nilai   : " + nilai + "\n" +
+        "✅ Status  : " + statusText + "\n" +
+        "━━━━━━━━━━━━━━━━━━\n\n" +
+        "📎 Screenshot hasil terlampir.";
+
+    const url =
+        "https://wa.me/?text=" + encodeURIComponent(pesan);
+
+    window.open(url, "_blank");
+
+});
 
 
 /* ==========================================================
@@ -1770,6 +2002,8 @@ document
 .getElementById("btnBeranda")
 .addEventListener("click", function() {
 
+    quizSelesai = true;
+    hentikanLoopPeringatan();
     location.reload();
 
 });
