@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz TKA Bahasa Indonesia SD</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome -->
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e3f2fd, #fff8e1);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        .container-main {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.08);
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #0d6efd, #1565c0);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 25px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+        }
+
+        .judul {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .subjudul {
+            opacity: .9;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .soal-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.07);
+        }
+
+        .nomor-soal {
+            color: #0d6efd;
+            font-weight: bold;
+        }
+
+        .pertanyaan {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .opsi {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .opsi:hover {
+            border-color: #0d6efd;
+            background: #f0f7ff;
+        }
+
+        .opsi input {
+            margin-right: 10px;
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 20px;
+        }
+
+        .petunjuk {
+            background: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 12px 15px;
+            border-radius: 10px;
+        }
+
+        .hasil-nilai {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #0d6efd;
+        }
+
+        .status-tuntas {
+            color: #198754;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .status-belum {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: .85rem;
+            color: #777;
+            padding: 20px;
+        }
+
+        @media(max-width:576px) {
+            .header-card {
+                padding: 18px;
+            }
+
+            .logo {
+                width: 55px;
+                height: 55px;
+            }
+
+            .judul {
+                font-size: 1.2rem;
+            }
+
+            .pertanyaan {
+                font-size: 1rem;
+            }
+
+            .soal-card {
+                padding: 18px;
+            }
+
+            .hasil-nilai {
+                font-size: 3rem;
+            }
+        }
+
+        /* =========================================
+           OVERLAY PERINGATAN
+        ========================================= */
+        #warningOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            animation: kedip 0.6s infinite alternate;
+        }
+
+        @keyframes kedip {
+            from { background: rgba(0, 0, 0, 0.9); }
+            to   { background: rgba(120, 0, 0, 0.95); }
+        }
+
+        #warningOverlay .box {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            border: 3px solid #ef4444;
+        }
+
+        #warningOverlay h2 {
+            color: #f87171;
+        }
+
+        #warningOverlay .countdown {
+            font-size: 80px;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     OVERLAY PERINGATAN
+====================================================== -->
+<div id="warningOverlay" class="hidden">
+    <div class="box">
+        <h2>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            PERINGATAN!
+        </h2>
+        <p class="fs-5 mt-3">
+            Anda terdeteksi keluar dari halaman quiz.
+        </p>
+        <p>
+            Halaman akan dikembalikan ke awal dalam
+        </p>
+        <div class="countdown" id="countdownDetik">
+            10
+        </div>
+        <p class="text-muted small">
+            Jangan tinggalkan halaman ini sebelum quiz selesai.
+        </p>
+    </div>
+</div>
+
+
+<div class="container py-4">
+
+    <div class="container-main">
+
+        <!-- =====================================================
+             HALAMAN IDENTITAS
+        ====================================================== -->
+        <div id="halamanIdentitas">
+
+            <div class="card">
+
+                <div class="header-card">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <img
+                            src="assets/logo.png"
+                            class="logo"
+                            alt="Logo"
+                            onerror="this.style.display='none'"
+                        >
+
+                        <div>
+                            <div class="judul">
+                                <i class="fa-solid fa-book-open"></i>
+                                Quiz TKA Bahasa Indonesia SD
+                            </div>
+
+                            <div class="subjudul">
+                                Tes Kemampuan Akademik
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Silakan isi identitas sebelum memulai quiz.
+                    </div>
+
+                    <form id="formIdentitas">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                Nama Lengkap
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nama"
+                                class="form-control"
+                                placeholder="Masukkan nama lengkap"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                Sekolah
+                            </label>
+
+                            <input
+                                type="text"
+                                id="sekolah"
+                                class="form-control"
+                                placeholder="Nama sekolah"
+                                required
+                            >
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    Kelas
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="kelas"
+                                    class="form-control"
+                                    placeholder="Contoh: VI-B"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    Nomor Peserta
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="nomor"
+                                    class="form-control"
+                                    placeholder="Nomor peserta"
+                                >
+
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            Mulai Quiz
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             HALAMAN QUIZ
+        ====================================================== -->
+
+        <div id="halamanQuiz" style="display:none;">
+
+            <div class="card mb-3">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <strong id="judulQuiz">
+                                Quiz TKA Bahasa Indonesia SD
+                            </strong>
+
+                            <br>
+
+                            <small>
+                                Peserta:
+                                <span id="namaTampil"></span>
+                            </small>
+                        </div>
+
+                        <div class="text-end">
+                            <strong id="nomorSoal">
+                                1 / 30
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="progress mt-3">
+
+                        <div
+                            id="progressBar"
+                            class="progress-bar bg-primary"
+                            style="width:0%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="soal-card">
+
+                <div
+                    id="petunjuk"
+                    class="petunjuk mb-3"
+                ></div>
+
+                <div
+                    id="pertanyaan"
+                    class="pertanyaan mb-4"
+                ></div>
+
+                <div id="containerJawaban"></div>
+
+                <div
+                    class="d-flex justify-content-between gap-2 mt-4"
+                >
+
+                    <button
+                        id="btnSebelumnya"
+                        class="btn btn-outline-secondary"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Sebelumnya
+                    </button>
+
+                    <button
+                        id="btnBerikutnya"
+                        class="btn btn-primary"
+                    >
+                        Berikutnya
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <button
+                        id="btnSelesai"
+                        class="btn btn-success"
+                        style="display:none;"
+                    >
+                        <i class="fa-solid fa-check"></i>
+                        Selesai
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             HALAMAN HASIL
+        ====================================================== -->
+
+        <div id="halamanHasil" style="display:none;">
+
+            <div class="card">
+
+                <div class="header-card text-center">
+
+                    <i
+                        class="fa-solid fa-award fa-3x mb-3"
+                    ></i>
+
+                    <h3>
+                        Hasil Quiz
+                    </h3>
+
+                    <div>
+                        TKA Bahasa Indonesia SD
+                    </div>
+
+                </div>
+
+                <div class="card-body text-center p-4">
+
+                    <h5 id="hasilNama"></h5>
+
+                    <div id="hasilSekolah"></div>
+
+                    <div id="hasilKelas" class="mb-3"></div>
+
+                    <hr>
+
+                    <div class="hasil-nilai" id="nilaiAkhir">
+                        0
+                    </div>
+
+                    <div
+                        id="statusHasil"
+                        class="mb-3"
+                    ></div>
+
+                    <div class="row g-3">
+
+                        <div class="col-4">
+
+                            <div class="border rounded p-3">
+
+                                <small>
+                                    Skor
+                                </small>
+
+                                <br>
+
+                                <strong id="skorHasil">
+                                    0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-4">
+
+                            <div class="border rounded p-3">
+
+                                <small>
+                                    Maksimal
+                                </small>
+
+                                <br>
+
+                                <strong id="maksimalHasil">
+                                    0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-4">
+
+                            <div class="border rounded p-3">
+
+                                <small>
+                                    KKM
+                                </small>
+
+                                <br>
+
+                                <strong id="kkmHasil">
+                                    70
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+
+                        <button
+                            id="btnShareWA"
+                            class="btn btn-success btn-lg"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Share ke WhatsApp
+                        </button>
+
+                        <button
+                            id="btnUlangi"
+                            class="btn btn-primary"
+                        >
+                            <i class="fa-solid fa-rotate-right"></i>
+                            Ulangi Quiz
+                        </button>
+
+                        <button
+                            id="btnBeranda"
+                            class="btn btn-outline-secondary"
+                        >
+                            <i class="fa-solid fa-house"></i>
+                            Mulai dari Awal
+                        </button>
+
+                        <div class="text-center mt-1">
+                            <a
+                                href="https://whatsapp.com/channel/0029VbAdy9G0wajv7Un8xD1P"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-decoration-none small text-muted"
+                            >
+                                <i class="fa-brands fa-whatsapp"></i>
+                                Follow Pembelajaran Mendalam
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer">
+            Quiz TKA Bahasa Indonesia SD
+            <br>
+            Sesuai Kisi-kisi Resmi TKA Kemendikdasmen
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================================
+   DATA QUIZ TKA BAHASA INDONESIA SD
+   Sesuai Kisi-kisi Resmi TKA Kemendikdasmen
+========================================================== */
+
+const DATA_QUIZ = {
+    "judul": "Quiz TKA Bahasa Indonesia SD",
+    "mapel": "Bahasa Indonesia",
+    "jenjang": "SD",
+    "kkm": 70,
+    "acak_soal": true,
+    "acak_opsi": true,
+    "soal": [
+
+        /* ==================================================
+           DOMAIN 1: PEMAHAMAN TEKSTUAL
+        ================================================== */
+
+        {
+            "id": 1,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Kata \"padi\" merupakan kosakata khusus yang berkaitan dengan bidang ...",
+            "opsi": ["Pertanian", "Penerbangan", "Kedokteran", "Perkantoran"],
+            "jawaban": "Pertanian"
+        },
+        {
+            "id": 2,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Kata \"stetoskop\" digunakan dalam bidang ...",
+            "opsi": ["Kesehatan", "Pertanian", "Olahraga", "Seni musik"],
+            "jawaban": "Kesehatan"
+        },
+        {
+            "id": 3,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Kata \"gol\", \"penalti\", dan \"kiper\" merupakan kosakata khusus dalam bidang ...",
+            "opsi": ["Sepak bola", "Catur", "Renang", "Bulutangkis"],
+            "jawaban": "Sepak bola"
+        },
+        {
+            "id": 4,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Setiap pagi, Pak Tani pergi ke sawah. Ia mencangkul tanah, menanam benih, dan memberi pupuk. Setelah beberapa bulan, padinya menguning dan siap dipanen.\"\n\nObjek utama yang dibicarakan dalam teks tersebut adalah ...",
+            "opsi": ["Pak Tani", "Sawah", "Padi", "Pupuk"],
+            "jawaban": "Padi"
+        },
+        {
+            "id": 5,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Rina membuka kotak itu. Di dalamnya ada kunci berwarna emas, sebuah peta tua, dan surat bertuliskan nama kakeknya. Rina terkejut.\"\n\nBenda yang TIDAK disebutkan dalam teks tersebut adalah ...",
+            "opsi": ["Kunci emas", "Peta tua", "Surat", "Lampu minyak"],
+            "jawaban": "Lampu minyak"
+        },
+        {
+            "id": 6,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Sekolahku memiliki halaman yang luas. Di tengah halaman terdapat pohon beringin yang rindang. Di sebelah kiri ada kantin, dan di sebelah kanan ada perpustakaan.\"\n\nInformasi tersurat yang terdapat dalam teks adalah ...",
+            "opsi": [
+                "Sekolah memiliki halaman luas",
+                "Sekolah memiliki kolam renang",
+                "Sekolah memiliki lapangan basket",
+                "Sekolah memiliki ruang guru baru"
+            ],
+            "jawaban": "Sekolah memiliki halaman luas"
+        },
+        {
+            "id": 7,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Kupu-kupu memiliki sayap berwarna-warni. Ia menghisap nektar bunga. Kupu-kupu membantu penyerbukan tanaman.\"\n\nIkhtisar dari teks tersebut adalah ...",
+            "opsi": [
+                "Kupu-kupu berwarna-warni dan membantu penyerbukan",
+                "Kupu-kupu memakan daun tanaman",
+                "Kupu-kupu berbahaya bagi tanaman",
+                "Kupu-kupu hidup di dalam air"
+            ],
+            "jawaban": "Kupu-kupu berwarna-warni dan membantu penyerbukan"
+        },
+        {
+            "id": 8,
+            "tipe": "pilihan_ganda_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Pagi itu, Ali berangkat ke sekolah dengan sepeda. Ia membawa tas hitam berisi buku dan alat tulis. Di tengah jalan, ia bertemu Siti yang juga berangkat ke sekolah.\"\n\nPilih semua informasi tersurat yang benar berdasarkan teks tersebut.",
+            "opsi": [
+                "Ali berangkat ke sekolah dengan sepeda",
+                "Ali membawa tas berwarna hitam",
+                "Ali bertemu Siti di tengah jalan",
+                "Ali dan Siti berangkat naik bus"
+            ],
+            "jawaban": [
+                "Ali berangkat ke sekolah dengan sepeda",
+                "Ali membawa tas berwarna hitam",
+                "Ali bertemu Siti di tengah jalan"
+            ]
+        },
+        {
+            "id": 9,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Kata \"debit\" dan \"irigasi\" merupakan kosakata khusus yang berkaitan dengan bidang ...",
+            "opsi": ["Pengairan", "Pendidikan", "Kesehatan", "Olahraga"],
+            "jawaban": "Pengairan"
+        },
+        {
+            "id": 10,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Hujan turun dengan deras. Angin bertiup kencang. Pohon-pohon bergoyang ke kiri dan ke kanan. Warga segera berlindung di dalam rumah.\"\n\nBagaimana susunan bagan yang tepat dari teks tersebut?",
+            "opsi": [
+                "Hujan deras → angin kencang → pohon bergoyang → warga berlindung",
+                "Warga berlindung → hujan deras → angin kencang → pohon bergoyang",
+                "Pohon bergoyang → warga berlindung → hujan deras → angin kencang",
+                "Angin kencang → hujan deras → warga berlindung → pohon bergoyang"
+            ],
+            "jawaban": "Hujan deras → angin kencang → pohon bergoyang → warga berlindung"
+        },
+        {
+            "id": 11,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Perpustakaan sekolah buka setiap hari Senin sampai Jumat. Siswa dapat meminjam buku maksimal tiga buku dalam satu minggu. Buku harus dikembalikan paling lambat tujuh hari setelah dipinjam.\"\n\nInformasi tersurat yang terdapat dalam teks adalah ...",
+            "opsi": [
+                "Siswa dapat meminjam maksimal tiga buku",
+                "Siswa dapat meminjam buku setiap hari Sabtu",
+                "Buku harus dikembalikan setelah satu bulan",
+                "Perpustakaan buka setiap hari Minggu"
+            ],
+            "jawaban": "Siswa dapat meminjam maksimal tiga buku"
+        },
+        {
+            "id": 12,
+            "tipe": "pilihan_ganda_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Pasar tradisional itu ramai setiap pagi. Pedagang menjual sayur, buah, dan ikan. Pembeli datang dari berbagai kampung. Suasana pasar sangat hidup.\"\n\nPilih semua informasi tersurat yang benar berdasarkan teks tersebut.",
+            "opsi": [
+                "Pasar ramai setiap pagi",
+                "Pedagang menjual sayur, buah, dan ikan",
+                "Pembeli datang dari berbagai kampung",
+                "Pasar hanya buka pada malam hari"
+            ],
+            "jawaban": [
+                "Pasar ramai setiap pagi",
+                "Pedagang menjual sayur, buah, dan ikan",
+                "Pembeli datang dari berbagai kampung"
+            ]
+        },
+
+        /* ==================================================
+           DOMAIN 2: PEMAHAMAN INFERENSIAL
+        ================================================== */
+
+        {
+            "id": 13,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Setiap hari Andi bangun pukul lima pagi. Ia membersihkan tempat tidur, mandi, lalu sarapan. Setelah itu, ia berangkat ke sekolah tepat waktu. Andi tidak pernah terlambat.\"\n\nIde pokok teks tersebut adalah ...",
+            "opsi": [
+                "Kebiasaan Andi bangun pagi dan disiplin",
+                "Andi suka sarapan",
+                "Andi memiliki tempat tidur baru",
+                "Andi berangkat sekolah naik sepeda"
+            ],
+            "jawaban": "Kebiasaan Andi bangun pagi dan disiplin"
+        },
+        {
+            "id": 14,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Bu Sari selalu menolong tetangganya yang kesulitan. Ia juga rajin memberi makan kucing jalanan. Semua orang menyukainya.\"\n\nAmanat yang terkandung dalam teks tersebut adalah ...",
+            "opsi": [
+                "Kita harus suka menolong sesama",
+                "Kita harus memberi makan kucing",
+                "Kita harus disukai semua orang",
+                "Kita harus tinggal di dekat tetangga"
+            ],
+            "jawaban": "Kita harus suka menolong sesama"
+        },
+        {
+            "id": 15,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Rina menangis di kamarnya. Ia memegang piala yang pecah. Ia tidak sengaja menjatuhkannya saat membersihkan meja.\"\n\nTokoh Rina dalam teks tersebut mengalami peristiwa ...",
+            "opsi": [
+                "Menangis karena pialanya pecah",
+                "Menangis karena kalah lomba",
+                "Menangis karena dimarahi ibu",
+                "Menangis karena kehilangan piala"
+            ],
+            "jawaban": "Menangis karena pialanya pecah"
+        },
+        {
+            "id": 16,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Dulu, kampung itu memiliki banyak sawah. Sekarang, sawah-sawah itu telah berubah menjadi perumahan. Warga kampung kini banyak yang bekerja di kota.\"\n\nPerubahan yang terjadi pada kampung tersebut adalah ...",
+            "opsi": [
+                "Sawah berubah menjadi perumahan",
+                "Perumahan berubah menjadi sawah",
+                "Warga kampung pindah ke desa lain",
+                "Kampung menjadi lebih sepi"
+            ],
+            "jawaban": "Sawah berubah menjadi perumahan"
+        },
+        {
+            "id": 17,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Jangan sampai air matamu jatuh di depan orang banyak. Kamu harus kuat.\"\n\nMakna ungkapan \"air mata\" dalam teks tersebut adalah ...",
+            "opsi": ["Tangisan", "Keringat", "Air hujan", "Embun"],
+            "jawaban": "Tangisan"
+        },
+        {
+            "id": 18,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Ia adalah tangan kanan kepala sekolah dalam mengurus kegiatan sekolah.\"\n\nMakna ungkapan \"tangan kanan\" dalam teks tersebut adalah ...",
+            "opsi": [
+                "Orang kepercayaan",
+                "Tangan yang kanan",
+                "Guru baru",
+                "Petugas kebersihan"
+            ],
+            "jawaban": "Orang kepercayaan"
+        },
+        {
+            "id": 19,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Doni berlari ke arah pintu. Wajahnya pucat. Ia tidak menghiraukan teman-temannya yang memanggil. Ia terus berlari menuju rumah.\"\n\nSifat tokoh Doni berdasarkan teks tersebut adalah ...",
+            "opsi": [
+                "Panik dan tergesa-gesa",
+                "Santai dan tenang",
+                "Ramah dan suka bergaul",
+                "Malas dan lamban"
+            ],
+            "jawaban": "Panik dan tergesa-gesa"
+        },
+        {
+            "id": 20,
+            "tipe": "pilihan_ganda_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Matahari mulai terbenam. Langit berwarna jingga. Burung-burung kembali ke sarangnya. Suasana menjadi tenang.\"\n\nPilih semua kesimpulan yang benar berdasarkan teks tersebut.",
+            "opsi": [
+                "Peristiwa terjadi pada sore hari",
+                "Langit berwarna jingga saat matahari terbenam",
+                "Burung kembali ke sarang pada sore hari",
+                "Suasana menjadi ramai dan bising"
+            ],
+            "jawaban": [
+                "Peristiwa terjadi pada sore hari",
+                "Langit berwarna jingga saat matahari terbenam",
+                "Burung kembali ke sarang pada sore hari"
+            ]
+        },
+        {
+            "id": 21,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Pak Ahmad membeli sepatu baru untuk anaknya. Sepatu itu berwarna merah. Anaknya sangat senang dan langsung memakainya.\"\n\nNilai yang dapat disimpulkan dari teks tersebut adalah ...",
+            "opsi": [
+                "Kasih sayang orang tua kepada anak",
+                "Kemewahan hidup",
+                "Persaingan antar teman",
+                "Kesedihan anak"
+            ],
+            "jawaban": "Kasih sayang orang tua kepada anak"
+        },
+        {
+            "id": 22,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Sekarang, rumah itu telah berubah. Dulu catnya putih, kini berwarna hijau. Dulu halamannya kosong, kini penuh bunga.\"\n\nPerubahan yang terjadi pada rumah tersebut adalah ...",
+            "opsi": [
+                "Cat rumah berubah warna dan halaman dipenuhi bunga",
+                "Rumah menjadi lebih kecil",
+                "Halaman rumah menjadi kosong",
+                "Cat rumah tetap putih"
+            ],
+            "jawaban": "Cat rumah berubah warna dan halaman dipenuhi bunga"
+        },
+        {
+            "id": 23,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Ia bekerja keras membanting tulang demi keluarganya.\"\n\nMakna ungkapan \"membanting tulang\" dalam teks tersebut adalah ...",
+            "opsi": [
+                "Bekerja keras",
+                "Bekerja sambil marah",
+                "Bekerja dengan malas",
+                "Bekerja sambil bermain"
+            ],
+            "jawaban": "Bekerja keras"
+        },
+        {
+            "id": 24,
+            "tipe": "pilihan_ganda_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Sejak kecil, Budi suka membantu ayahnya di bengkel. Ia belajar memperbaiki sepeda. Kini, ia sudah mahir dan sering dipanggil tetangga untuk memperbaiki sepeda mereka.\"\n\nPilih semua kesimpulan yang benar berdasarkan teks tersebut.",
+            "opsi": [
+                "Budi belajar memperbaiki sepeda sejak kecil",
+                "Budi kini mahir memperbaiki sepeda",
+                "Budi sering dipanggil tetangga untuk memperbaiki sepeda",
+                "Budi tidak suka membantu ayahnya"
+            ],
+            "jawaban": [
+                "Budi belajar memperbaiki sepeda sejak kecil",
+                "Budi kini mahir memperbaiki sepeda",
+                "Budi sering dipanggil tetangga untuk memperbaiki sepeda"
+            ]
+        },
+
+        /* ==================================================
+           DOMAIN 3: EVALUASI DAN APRESIASI
+        ================================================== */
+
+        {
+            "id": 25,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Setiap hari, Siti membuang sampah sembarangan ke sungai. Akibatnya, sungai menjadi kotor dan banjir terjadi di kampungnya.\"\n\nRelevansi peristiwa tersebut dengan kehidupan sehari-hari adalah ...",
+            "opsi": [
+                "Membuang sampah ke sungai dapat menyebabkan banjir",
+                "Membuang sampah ke sungai membuat sungai bersih",
+                "Banjir tidak ada hubungannya dengan sampah",
+                "Sampah membuat sungai menjadi indah"
+            ],
+            "jawaban": "Membuang sampah ke sungai dapat menyebabkan banjir"
+        },
+        {
+            "id": 26,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Pagi itu, hujan turun sangat deras. Namun, Andi tetap berangkat ke sekolah dengan jas hujan. Ia tidak mau absen.\"\n\nKesesuaian antarunsur dalam teks tersebut adalah ...",
+            "opsi": [
+                "Hujan deras dan Andi tetap berangkat sekolah sesuai",
+                "Hujan deras dan Andi memutuskan tidak sekolah",
+                "Andi berangkat sekolah tanpa jas hujan",
+                "Andi tidak peduli dengan sekolah"
+            ],
+            "jawaban": "Hujan deras dan Andi tetap berangkat sekolah sesuai"
+        },
+        {
+            "id": 27,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Ia menatap langit yang gelap. Hatinya terasa sesak. Ia teringat pada ibunya yang telah pergi selamanya.\"\n\nRespons emosional yang tepat terhadap teks tersebut adalah ...",
+            "opsi": [
+                "Sedih dan haru",
+                "Gembira dan riang",
+                "Marah dan kesal",
+                "Bosan dan jemu"
+            ],
+            "jawaban": "Sedih dan haru"
+        },
+        {
+            "id": 28,
+            "tipe": "pilihan_ganda",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Pak Rudi selalu membayar pajak tepat waktu. Ia juga rajin mengikuti kerja bakti di kampungnya. Warga sangat menghormatinya.\"\n\nRelevansi peristiwa tersebut dengan kehidupan sehari-hari adalah ...",
+            "opsi": [
+                "Membayar pajak dan kerja bakti adalah kewajiban warga",
+                "Membayar pajak tidak penting bagi warga",
+                "Kerja bakti hanya tugas kepala desa",
+                "Warga tidak perlu menghormati Pak Rudi"
+            ],
+            "jawaban": "Membayar pajak dan kerja bakti adalah kewajiban warga"
+        },
+        {
+            "id": 29,
+            "tipe": "pilihan_ganda_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Sekolahku mengadakan lomba kebersihan kelas. Kelas yang paling bersih akan mendapat piala. Semua siswa bekerja sama membersihkan kelasnya masing-masing.\"\n\nPilih semua pernyataan yang sesuai dengan teks tersebut.",
+            "opsi": [
+                "Sekolah mengadakan lomba kebersihan kelas",
+                "Kelas paling bersih mendapat piala",
+                "Semua siswa bekerja sama membersihkan kelas",
+                "Siswa yang tidak ikut lomba akan dihukum"
+            ],
+            "jawaban": [
+                "Sekolah mengadakan lomba kebersihan kelas",
+                "Kelas paling bersih mendapat piala",
+                "Semua siswa bekerja sama membersihkan kelas"
+            ]
+        },
+        {
+            "id": 30,
+            "tipe": "benar_salah_kompleks",
+            "pertanyaan": "Bacalah teks berikut!\n\n\"Setiap malam, Lina belajar dengan tekun. Ia selalu mengulang pelajaran yang diberikan guru. Hasilnya, Lina selalu mendapat nilai terbaik di kelasnya.\"\n\nTentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut.",
+            "pernyataan": [
+                {
+                    "teks": "Lina belajar dengan tekun setiap malam.",
+                    "jawaban": "Benar"
+                },
+                {
+                    "teks": "Lina selalu mendapat nilai terbaik di kelasnya.",
+                    "jawaban": "Benar"
+                },
+                {
+                    "teks": "Lina tidak pernah mengulang pelajaran.",
+                    "jawaban": "Salah"
+                },
+                {
+                    "teks": "Lina belajar hanya saat ada ujian.",
+                    "jawaban": "Salah"
+                }
+            ]
+        }
+
+    ]
+};
+
+/* ==========================================================
+   VARIABEL GLOBAL
+========================================================== */
+
+let daftarSoal = [];
+let jawabanSiswa = [];
+let nomorSoalSekarang = 0;
+let dataSiswa = {};
+let quizSelesai = false;
+let warningAktif = false;
+let countdownInterval = null;
+let audioLoopInterval = null;
+
+
+/* ==========================================================
+   FUNGSI SUARA PERINGATAN
+========================================================== */
+
+function buatTit(freq = 1200, durasi = 0.18) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durasi);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + durasi);
+        setTimeout(() => ctx.close(), (durasi + 0.2) * 1000);
+    } catch (e) {}
+}
+
+function bunyiPeringatan() {
+    buatTit(1200, 0.18);
+    setTimeout(() => buatTit(1200, 0.18), 220);
+    setTimeout(() => buatTit(1200, 0.18), 440);
+}
+
+function mulaiLoopPeringatan() {
+    if (audioLoopInterval) clearInterval(audioLoopInterval);
+    bunyiPeringatan();
+    audioLoopInterval = setInterval(bunyiPeringatan, 1000);
+}
+
+function hentikanLoopPeringatan() {
+    if (audioLoopInterval) {
+        clearInterval(audioLoopInterval);
+        audioLoopInterval = null;
+    }
+}
+
+
+/* ==========================================================
+   FUNGSI ACAK & ESCAPE
+========================================================== */
+
+function acakArray(array) {
+    const hasil = [...array];
+    for (let i = hasil.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
+    }
+    return hasil;
+}
+
+function escapeHTML(text) {
+    if (text === null || text === undefined) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/* ==========================================================
+   DETEKSI KELUAR HALAMAN
+========================================================== */
+
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden && !quizSelesai && !warningAktif) {
+        tampilkanPeringatan();
+    }
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (!quizSelesai) {
+        bunyiPeringatan();
+        e.preventDefault();
+        e.returnValue = 'Apakah Anda yakin ingin keluar? Quiz akan direset.';
+        return e.returnValue;
+    }
+});
+
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (link && link.target === '_blank' && !quizSelesai && !warningAktif) {
+        e.preventDefault();
+        tampilkanPeringatan();
+    }
+});
+
+
+/* ==========================================================
+   TAMPILKAN PERINGATAN (10 DETIK)
+========================================================== */
+
+function tampilkanPeringatan() {
+    if (warningAktif || quizSelesai) return;
+    warningAktif = true;
+
+    const overlay = document.getElementById('warningOverlay');
+    overlay.classList.remove('hidden');
+
+    let detik = 10;
+    document.getElementById('countdownDetik').textContent = detik;
+
+    mulaiLoopPeringatan();
+
+    countdownInterval = setInterval(() => {
+        detik--;
+        document.getElementById('countdownDetik').textContent = detik;
+
+        if (detik <= 0) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            hentikanLoopPeringatan();
+            resetKeAwal();
+        }
+    }, 1000);
+}
+
+
+/* ==========================================================
+   RESET KE AWAL
+========================================================== */
+
+function resetKeAwal() {
+    hentikanLoopPeringatan();
+    warningAktif = false;
+    document.getElementById('warningOverlay').classList.add('hidden');
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+
+    nomorSoalSekarang = 0;
+    jawabanSiswa = [];
+    daftarSoal = [];
+    dataSiswa = {};
+    quizSelesai = false;
+
+    document.getElementById('halamanQuiz').style.display = 'none';
+    document.getElementById('halamanHasil').style.display = 'none';
+    document.getElementById('halamanIdentitas').style.display = 'block';
+
+    document.getElementById('formIdentitas').reset();
+    window.scrollTo(0, 0);
+}
+
+
+/* ==========================================================
+   FORM IDENTITAS
+========================================================== */
+
+document
+.getElementById("formIdentitas")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    dataSiswa = {
+
+        nama: document
+            .getElementById("nama")
+            .value
+            .trim(),
+
+        sekolah: document
+            .getElementById("sekolah")
+            .value
+            .trim(),
+
+        kelas: document
+            .getElementById("kelas")
+            .value,
+
+        nomor: document
+            .getElementById("nomor")
+            .value
+            .trim()
+
+    };
+
+
+    daftarSoal = DATA_QUIZ.soal.map(soal => {
+
+        let salinan = {
+            ...soal
+        };
+
+        if (
+            soal.tipe === "pilihan_ganda" ||
+            soal.tipe === "pilihan_ganda_kompleks"
+        ) {
+
+            salinan.opsi = [
+                ...soal.opsi
+            ];
+
+            if (DATA_QUIZ.acak_opsi) {
+
+                salinan.opsi =
+                    acakArray(salinan.opsi);
+
+            }
+
+        }
+
+        return salinan;
+
+    });
+
+
+    if (DATA_QUIZ.acak_soal) {
+
+        daftarSoal =
+            acakArray(daftarSoal);
+
+    }
+
+
+    jawabanSiswa =
+        new Array(daftarSoal.length)
+        .fill(null);
+
+
+    nomorSoalSekarang = 0;
+
+
+    document
+        .getElementById("halamanIdentitas")
+        .style.display = "none";
+
+    document
+        .getElementById("halamanQuiz")
+        .style.display = "block";
+
+    document
+        .getElementById("namaTampil")
+        .textContent = dataSiswa.nama;
+
+
+    quizSelesai = false;
+
+
+    tampilkanSoal();
+
+});
+
+
+/* ==========================================================
+   TAMPILKAN SOAL
+========================================================== */
+
+function tampilkanSoal() {
+
+    const soal =
+        daftarSoal[nomorSoalSekarang];
+
+
+    const total =
+        daftarSoal.length;
+
+
+    document
+        .getElementById("nomorSoal")
+        .textContent =
+        `${nomorSoalSekarang + 1} / ${total}`;
+
+
+    const persen =
+        ((nomorSoalSekarang + 1) / total) * 100;
+
+
+    document
+        .getElementById("progressBar")
+        .style.width =
+        persen + "%";
+
+
+    document
+        .getElementById("pertanyaan")
+        .innerHTML =
+        escapeHTML(soal.pertanyaan).replace(/\n/g, "<br>");
+
+
+    const petunjuk =
+        document.getElementById("petunjuk");
+
+
+    const container =
+        document.getElementById("containerJawaban");
+
+
+    container.innerHTML = "";
+
+
+    /* ======================================================
+       PILIHAN GANDA
+    ====================================================== */
+
+    if (soal.tipe === "pilihan_ganda") {
+
+        petunjuk.innerHTML =
+            "<i class='fa-solid fa-circle-check'></i> " +
+            "Pilih satu jawaban yang paling tepat.";
+
+        soal.opsi.forEach((opsi, index) => {
+
+            const label =
+                document.createElement("label");
+
+            label.className = "opsi d-block";
+
+
+            const input =
+                document.createElement("input");
+
+            input.type = "radio";
+
+            input.name = "jawaban";
+
+            input.value = opsi;
+
+
+            if (
+                jawabanSiswa[nomorSoalSekarang]
+                === opsi
+            ) {
+
+                input.checked = true;
+
+            }
+
+
+            input.addEventListener(
+                "change",
+                function() {
+
+                    jawabanSiswa[
+                        nomorSoalSekarang
+                    ] = this.value;
+
+                }
+            );
+
+
+            label.appendChild(input);
+
+            label.appendChild(
+                document.createTextNode(
+                    " " + opsi
+                )
+            );
+
+
+            container.appendChild(label);
+
+        });
+
+    }
+
+
+    /* ======================================================
+       PILIHAN GANDA KOMPLEKS
+    ====================================================== */
+
+    else if (
+        soal.tipe === "pilihan_ganda_kompleks"
+    ) {
+
+        petunjuk.innerHTML =
+            "<i class='fa-solid fa-list-check'></i> " +
+            "Pilih semua jawaban yang benar.";
+
+        soal.opsi.forEach(opsi => {
+
+            const label =
+                document.createElement("label");
+
+            label.className =
+                "opsi d-block";
+
+
+            const input =
+                document.createElement("input");
+
+            input.type = "checkbox";
+
+            input.value = opsi;
+
+
+            const jawabanSebelumnya =
+                jawabanSiswa[
+                    nomorSoalSekarang
+                ] || [];
+
+
+            if (
+                jawabanSebelumnya.includes(opsi)
+            ) {
+
+                input.checked = true;
+
+            }
+
+
+            input.addEventListener(
+                "change",
+                function() {
+
+                    const semua =
+                        container
+                        .querySelectorAll(
+                            "input[type='checkbox']"
+                        );
+
+
+                    let terpilih = [];
+
+                    semua.forEach(item => {
+
+                        if (item.checked) {
+
+                            terpilih.push(
+                                item.value
+                            );
+
+                        }
+
+                    });
+
+
+                    jawabanSiswa[
+                        nomorSoalSekarang
+                    ] = terpilih;
+
+                }
+            );
+
+
+            label.appendChild(input);
+
+            label.appendChild(
+                document.createTextNode(
+                    " " + opsi
+                )
+            );
+
+
+            container.appendChild(label);
+
+        });
+
+    }
+
+
+    /* ======================================================
+       BENAR SALAH KOMPLEKS
+    ====================================================== */
+
+    else if (
+        soal.tipe === "benar_salah_kompleks"
+    ) {
+
+        petunjuk.innerHTML =
+            "<i class='fa-solid fa-circle-check'></i> " +
+            "Tentukan Benar atau Salah pada setiap pernyataan.";
+
+        const jawabanSebelumnya =
+            jawabanSiswa[
+                nomorSoalSekarang
+            ] || [];
+
+
+        soal.pernyataan.forEach(
+            (pernyataan, index) => {
+
+                const div =
+                    document.createElement("div");
+
+                div.className =
+                    "border rounded p-3 mb-3";
+
+
+                const teks =
+                    document.createElement("div");
+
+                teks.className =
+                    "fw-semibold mb-2";
+
+                teks.innerHTML =
+                    `${index + 1}. ${escapeHTML(
+                        pernyataan.teks
+                    )}`;
+
+
+                div.appendChild(teks);
+
+
+                ["Benar", "Salah"]
+                .forEach(pilihan => {
+
+                    const label =
+                        document.createElement("label");
+
+                    label.className =
+                        "me-4";
+
+
+                    const input =
+                        document.createElement("input");
+
+                    input.type = "radio";
+
+                    input.name =
+                        "bs_" + index;
+
+                    input.value =
+                        pilihan;
+
+
+                    if (
+                        jawabanSebelumnya[index]
+                        === pilihan
+                    ) {
+
+                        input.checked = true;
+
+                    }
+
+
+                    input.addEventListener(
+                        "change",
+                        function() {
+
+                            if (
+                                !Array.isArray(
+                                    jawabanSiswa[
+                                        nomorSoalSekarang
+                                    ]
+                                )
+                            ) {
+
+                                jawabanSiswa[
+                                    nomorSoalSekarang
+                                ] = [];
+
+                            }
+
+
+                            jawabanSiswa[
+                                nomorSoalSekarang
+                            ][index] =
+                                this.value;
+
+                        }
+                    );
+
+
+                    label.appendChild(input);
+
+                    label.appendChild(
+                        document.createTextNode(
+                            " " + pilihan
+                        )
+                    );
+
+
+                    div.appendChild(label);
+
+                });
+
+
+                container.appendChild(div);
+
+            }
+        );
+
+    }
+
+
+    updateNavigasi();
+
+}
+
+
+/* ==========================================================
+   NAVIGASI
+========================================================== */
+
+function updateNavigasi() {
+
+    const terakhir =
+        nomorSoalSekarang ===
+        daftarSoal.length - 1;
+
+
+    document
+        .getElementById("btnSebelumnya")
+        .disabled =
+        nomorSoalSekarang === 0;
+
+
+    document
+        .getElementById("btnBerikutnya")
+        .style.display =
+        terakhir ? "none" : "inline-block";
+
+
+    document
+        .getElementById("btnSelesai")
+        .style.display =
+        terakhir ? "inline-block" : "none";
+
+}
+
+
+/* ==========================================================
+   TOMBOL SEBELUMNYA
+========================================================== */
+
+document
+.getElementById("btnSebelumnya")
+.addEventListener("click", function() {
+
+    if (nomorSoalSekarang > 0) {
+
+        nomorSoalSekarang--;
+
+        tampilkanSoal();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    }
+
+});
+
+
+/* ==========================================================
+   TOMBOL BERIKUTNYA
+========================================================== */
+
+document
+.getElementById("btnBerikutnya")
+.addEventListener("click", function() {
+
+    if (
+        nomorSoalSekarang <
+        daftarSoal.length - 1
+    ) {
+
+        nomorSoalSekarang++;
+
+        tampilkanSoal();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    }
+
+});
+
+
+/* ==========================================================
+   TOMBOL SELESAI
+========================================================== */
+
+document
+.getElementById("btnSelesai")
+.addEventListener("click", function() {
+
+    const yakin =
+        confirm(
+            "Apakah Bapak/Ibu yakin ingin menyelesaikan quiz?"
+        );
+
+
+    if (!yakin) {
+
+        return;
+
+    }
+
+
+    hitungNilai();
+
+});
+
+
+/* ==========================================================
+   HITUNG NILAI
+========================================================== */
+
+function hitungNilai() {
+
+    let skor = 0;
+
+    let maksimal = 0;
+
+
+    daftarSoal.forEach(
+        (soal, index) => {
+
+            /* =========================
+               PILIHAN GANDA
+            ========================== */
+
+            if (
+                soal.tipe === "pilihan_ganda"
+            ) {
+
+                maksimal += 1;
+
+
+                if (
+                    jawabanSiswa[index]
+                    === soal.jawaban
+                ) {
+
+                    skor += 1;
+
+                }
+
+            }
+
+
+            /* =========================
+               PILIHAN GANDA KOMPLEKS
+            ========================== */
+
+            else if (
+                soal.tipe ===
+                "pilihan_ganda_kompleks"
+            ) {
+
+                maksimal += 1;
+
+
+                const jawaban =
+                    jawabanSiswa[index] || [];
+
+
+                const benar =
+                    soal.jawaban;
+
+
+                const samaPanjang =
+                    jawaban.length ===
+                    benar.length;
+
+
+                const semuaBenar =
+                    benar.every(
+                        item =>
+                            jawaban.includes(item)
+                    );
+
+
+                if (
+                    samaPanjang &&
+                    semuaBenar
+                ) {
+
+                    skor += 1;
+
+                }
+
+            }
+
+
+            /* =========================
+               BENAR SALAH KOMPLEKS
+            ========================== */
+
+            else if (
+                soal.tipe ===
+                "benar_salah_kompleks"
+            ) {
+
+                maksimal +=
+                    soal.pernyataan.length;
+
+
+                const jawaban =
+                    jawabanSiswa[index] || [];
+
+
+                soal.pernyataan.forEach(
+                    (pernyataan, i) => {
+
+                        if (
+                            jawaban[i] ===
+                            pernyataan.jawaban
+                        ) {
+
+                            skor += 1;
+
+                        }
+
+                    }
+                );
+
+            }
+
+        }
+    );
+
+
+    const nilai =
+        Math.round(
+            (skor / maksimal) * 100
+        );
+
+
+    document
+        .getElementById("halamanQuiz")
+        .style.display = "none";
+
+
+    document
+        .getElementById("halamanHasil")
+        .style.display = "block";
+
+
+    document
+        .getElementById("hasilNama")
+        .textContent =
+        dataSiswa.nama;
+
+
+    document
+        .getElementById("hasilSekolah")
+        .textContent =
+        dataSiswa.sekolah;
+
+
+    document
+        .getElementById("hasilKelas")
+        .textContent =
+        dataSiswa.kelas;
+
+
+    document
+        .getElementById("nilaiAkhir")
+        .textContent =
+        nilai;
+
+
+    document
+        .getElementById("skorHasil")
+        .textContent =
+        skor;
+
+
+    document
+        .getElementById("maksimalHasil")
+        .textContent =
+        maksimal;
+
+
+    document
+        .getElementById("kkmHasil")
+        .textContent =
+        DATA_QUIZ.kkm;
+
+
+    const status =
+        document.getElementById(
+            "statusHasil"
+        );
+
+
+    if (nilai >= DATA_QUIZ.kkm) {
+
+        status.innerHTML =
+            "<div class='status-tuntas'>" +
+            "<i class='fa-solid fa-circle-check'></i> " +
+            "TUNTAS" +
+            "</div>";
+
+    } else {
+
+        status.innerHTML =
+            "<div class='status-belum'>" +
+            "<i class='fa-solid fa-circle-xmark'></i> " +
+            "BELUM TUNTAS" +
+            "</div>";
+
+    }
+
+
+    quizSelesai = true;
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+/* ==========================================================
+   SHARE KE WHATSAPP
+========================================================== */
+
+document
+.getElementById("btnShareWA")
+.addEventListener("click", function() {
+
+    const nama = dataSiswa.nama || "-";
+    const sekolah = dataSiswa.sekolah || "-";
+    const kelas = dataSiswa.kelas || "-";
+    const nilai =
+        document.getElementById("nilaiAkhir").textContent;
+    const statusText =
+        document.getElementById("statusHasil").textContent.trim();
+
+    const pesan =
+        "Selamat sore,\n" +
+        "Saya sudah menyelesaikan tugas mengikuti latihan/trayout TKA berikut ini screenshootnya\n\n" +
+        "━━━━━━━━━━━━━━━━━━\n" +
+        "📋 *HASIL TKA " + DATA_QUIZ.mapel.toUpperCase() + " " + DATA_QUIZ.jenjang + "*\n" +
+        "━━━━━━━━━━━━━━━━━━\n" +
+        "👤 Nama    : " + nama + "\n" +
+        "🏫 Sekolah : " + sekolah + "\n" +
+        "🎓 Kelas   : " + kelas + "\n" +
+        "📊 Nilai   : " + nilai + "\n" +
+        "✅ Status  : " + statusText + "\n" +
+        "━━━━━━━━━━━━━━━━━━\n\n" +
+        "📎 Screenshot hasil terlampir.";
+
+    const url =
+        "https://wa.me/?text=" + encodeURIComponent(pesan);
+
+    window.open(url, "_blank");
+
+});
+
+
+/* ==========================================================
+   ULANGI QUIZ
+========================================================== */
+
+document
+.getElementById("btnUlangi")
+.addEventListener("click", function() {
+
+    document
+        .getElementById("halamanHasil")
+        .style.display = "none";
+
+
+    document
+        .getElementById("halamanIdentitas")
+        .style.display = "block";
+
+
+    document
+        .getElementById("nama")
+        .value =
+        dataSiswa.nama;
+
+
+    document
+        .getElementById("sekolah")
+        .value =
+        dataSiswa.sekolah;
+
+
+    document
+        .getElementById("kelas")
+        .value =
+        dataSiswa.kelas;
+
+
+    document
+        .getElementById("nomor")
+        .value =
+        dataSiswa.nomor;
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+
+/* ==========================================================
+   BERANDA / MULAI DARI AWAL
+========================================================== */
+
+document
+.getElementById("btnBeranda")
+.addEventListener("click", function() {
+
+    quizSelesai = true;
+    hentikanLoopPeringatan();
+    location.reload();
+
+});
+
+</script>
+
+</body>
+</html>
